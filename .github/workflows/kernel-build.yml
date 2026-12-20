@@ -1,0 +1,45 @@
+name: MyOS kernel build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-kernel:
+    name: Build x86_64 kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld nasm make
+
+      - name: Build kernel
+        run: |
+          set -o pipefail
+          mkdir -p build
+          make 2>&1 | tee build/build.log
+
+      - name: Verify kernel ELF
+        run: |
+          test -s build/kernel.elf
+          file build/kernel.elf
+          llvm-readelf -h build/kernel.elf
+
+      - name: Upload kernel artifact and build log
+        uses: actions/upload-artifact@v4
+        with:
+          name: myos-0.1-kernel
+          path: |
+            build/kernel.elf
+            build/build.log
+          if-no-files-found: error
+          retention-days: 14
