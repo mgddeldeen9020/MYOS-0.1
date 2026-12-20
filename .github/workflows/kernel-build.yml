@@ -20,7 +20,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld nasm make
+          sudo apt-get install -y clang lld nasm make binutils file
 
       - name: Build kernel
         run: |
@@ -32,9 +32,11 @@ jobs:
         run: |
           test -s build/kernel.elf
           file build/kernel.elf
-          llvm-readelf -h build/kernel.elf
+          readelf -h build/kernel.elf
+          readelf -S build/kernel.elf
 
       - name: Upload kernel artifact and build log
+        if: always() && hashFiles('build/kernel.elf') != ''
         uses: actions/upload-artifact@v4
         with:
           name: myos-0.1-kernel
