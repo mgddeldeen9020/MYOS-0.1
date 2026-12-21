@@ -86,7 +86,8 @@ static int wait_input(void){unsigned i;for(i=0;i<100000;i++)if(!(inb(0x64)&2))re
 static int wait_output(void){unsigned i;for(i=0;i<100000;i++)if(inb(0x64)&1)return 1;return 0;}
 static int mouse_cmd(uint8_t c){if(!wait_input())return 0;outb(0x64,0xD4);if(!wait_input())return 0;outb(0x60,c);if(!wait_output())return 0;return inb(0x60)==0xFA;}
 static int mouse_init(void){
- if(!wait_input()) return 0;\n outb(0x64,0xA8);
+ if(!wait_input()) return 0;
+ outb(0x64,0xA8);
  if(!mouse_cmd(0xF6))return 0;
  return mouse_cmd(0xF4);
 }
@@ -116,7 +117,9 @@ void desktop_run(struct limine_framebuffer*f){
    if(idx==0&&!(v&0x08))continue;
    packet[idx++]=v;
    if(idx==3){idx=0;int nx=cx+(int8_t)packet[1],ny=cy-(int8_t)packet[2];
-    if(nx<0) nx=0;\n    if(ny<0) ny=0;\n    if(nx>(int)f->width-CUR_W) nx=(int)f->width-CUR_W;
+    if(nx<0) nx=0;
+    if(ny<0) ny=0;
+    if(nx>(int)f->width-CUR_W) nx=(int)f->width-CUR_W;
     if(ny>(int)f->height-CUR_H) ny=(int)f->height-CUR_H;
     cursor_restore(f);cx=nx;cy=ny;
     if((packet[0]&1)&&!(oldbuttons&1)){
