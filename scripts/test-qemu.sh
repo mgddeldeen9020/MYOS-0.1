@@ -18,5 +18,5 @@ fi
 
 grep -F "MyOS 0.3: Limine handoff reached." build/qemu-serial.log
 grep -F "MyOS 0.3: framebuffer initialized." build/qemu-serial.log
-grep -F "MyOS 0.3: startup screen rendered." build/qemu-serial.log
+grep -F "MyOS 0.5: iOS-style desktop and mouse loop starting." build/qemu-serial.log
 echo "QEMU boot smoke test passed."
