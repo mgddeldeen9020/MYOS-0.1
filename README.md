@@ -1,10 +1,10 @@
-# MyOS 0.3 — PC
+# MyOS 0.4 — PC
 
 MyOS is an independent operating-system project for x86_64 PCs with Intel and AMD processors. It is not a Linux distribution.
 
 ## Current milestone: Limine boot and framebuffer bring-up
 
-The kernel now requests the Limine base protocol and an RGB framebuffer, initializes COM1 serial diagnostics, and renders a simple startup screen through the framebuffer. The Limine bootloader is kept separate from the kernel.
+The kernel now requests the Limine base protocol and an RGB framebuffer, initializes COM1 serial diagnostics, and renders a first desktop shell through the framebuffer, including desktop shortcuts, a welcome window, taskbar, Start menu preview and search area. The Limine bootloader is kept separate from the kernel.
 
 GitHub Actions builds the freestanding kernel, creates a BIOS/UEFI bootable ISO using the pinned Limine v9.2.3 binary release, and boots that ISO in QEMU. The smoke test checks the kernel's serial messages to confirm that the bootloader handoff and framebuffer initialization were reached.
 
@@ -34,6 +34,8 @@ Every push to `main`, pull request, or manual workflow dispatch runs the build a
 - [x] BIOS/UEFI ISO packaging
 - [x] QEMU boot smoke test with serial assertions
 - [x] Initial RGB framebuffer startup screen
+- [x] First graphical desktop shell with desktop icons, taskbar and Start menu preview
+- [ ] Mouse and keyboard input for clickable controls
 - [ ] CPU exception and interrupt handling (IDT)
 - [ ] Physical and virtual memory management
 - [ ] Keyboard and mouse input
@@ -43,4 +45,4 @@ Every push to `main`, pull request, or manual workflow dispatch runs the build a
 
 ## Safety and limitations
 
-The ISO is intended for emulator testing first. No workflow writes to a physical disk or changes host boot settings. The current framebuffer output is only an early startup screen, not a full desktop environment. Hardware-specific drivers and native installation are not implemented yet.
+The ISO is intended for emulator testing first. No workflow writes to a physical disk or changes host boot settings. The current desktop is a visual first milestone: the Start, Search, app shortcuts and window controls are drawn but are not interactive yet. Keyboard/mouse drivers, window management, applications, storage and filesystem support are still future work. Hardware-specific drivers and native installation are not implemented yet.
