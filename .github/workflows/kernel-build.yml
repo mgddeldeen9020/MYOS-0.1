@@ -1,4 +1,4 @@
-name: MyOS kernel build
+name: MyOS build and boot test
 
 on:
   push:
@@ -10,32 +10,40 @@ permissions:
   contents: read
 
 jobs:
-  build-kernel:
-    name: Build and verify x86_64 kernel
+  build-and-boot:
+    name: Build, package and boot MyOS x86_64
     runs-on: ubuntu-24.04
     steps:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Install build tools
+      - name: Install build tools and emulator
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld nasm make binutils file
+          sudo apt-get install -y clang lld nasm make binutils file git xorriso qemu-system-x86
 
-      - name: Build and verify kernel
+      - name: Build kernel and ISO
         run: |
           set -o pipefail
           mkdir -p build
           make 2>&1 | tee build/build.log
           make verify 2>&1 | tee -a build/build.log
+          make iso 2>&1 | tee -a build/build.log
+          test -s build/myos.iso
 
-      - name: Upload kernel artifact and build log
+      - name: Boot ISO in QEMU and verify serial output
+        run: |
+          bash scripts/test-qemu.sh 2>&1 | tee -a build/build.log
+
+      - name: Upload ISO, kernel and logs
         if: always() && hashFiles('build/kernel.elf') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: myos-0.2-kernel
+          name: myos-0.3-pc-iso
           path: |
             build/kernel.elf
+            build/myos.iso
             build/build.log
-          if-no-files-found: error
+            build/qemu-serial.log
+          if-no-files-found: warn
           retention-days: 14
