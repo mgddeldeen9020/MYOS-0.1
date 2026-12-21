@@ -2,36 +2,48 @@ OUTPUT_FORMAT(elf64-x86-64)
 OUTPUT_ARCH(i386:x86-64)
 ENTRY(_start)
 
+PHDRS
+{
+    limine_requests PT_LOAD FLAGS(0x06);
+    text PT_LOAD FLAGS(0x05);
+    rodata PT_LOAD FLAGS(0x04);
+    data PT_LOAD FLAGS(0x06);
+}
+
 SECTIONS
 {
-    . = 0xFFFFFFFF80000000;
+    . = 0xffffffff80000000;
 
-    .text ALIGN(0x1000) :
-    {
+    .limine_requests : {
+        KEEP(*(.limine_requests_start))
+        KEEP(*(.limine_requests))
+        KEEP(*(.limine_requests_end))
+    } :limine_requests
+
+    . = ALIGN(CONSTANT(MAXPAGESIZE));
+    .text : {
         KEEP(*(.text.boot))
         *(.text .text.*)
-    }
+    } :text
 
-    .rodata ALIGN(0x1000) :
-    {
+    . = ALIGN(CONSTANT(MAXPAGESIZE));
+    .rodata : {
         *(.rodata .rodata.*)
-    }
+    } :rodata
 
-    .data ALIGN(0x1000) :
-    {
+    . = ALIGN(CONSTANT(MAXPAGESIZE));
+    .data : {
         *(.data .data.*)
-    }
+    } :data
 
-    .bss ALIGN(0x1000) (NOLOAD) :
-    {
+    .bss : {
         *(COMMON)
         *(.bss .bss.*)
-    }
+    } :data
 
-    /DISCARD/ :
-    {
+    /DISCARD/ : {
         *(.comment)
-        *(.eh_frame)
+        *(.eh_frame*)
         *(.note .note.*)
     }
 }
