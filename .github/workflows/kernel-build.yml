@@ -39,7 +39,7 @@ jobs:
         if: always() && hashFiles('build/kernel.elf') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: myos-0.8-pc-memory-map-iso
+          name: myos-0.9-pc-page-allocator-iso
           path: |
             build/kernel.elf
             build/myos.iso
