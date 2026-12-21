@@ -21,13 +21,13 @@ static int serial_transmit_ready(void)
 
 void serial_init(void)
 {
-    outb(COM1 + 1, 0x00); /* Disable UART interrupts. */
-    outb(COM1 + 3, 0x80); /* Enable divisor latch. */
-    outb(COM1 + 0, 0x03); /* 38400 baud, divisor low. */
-    outb(COM1 + 1, 0x00); /* Divisor high. */
-    outb(COM1 + 3, 0x03); /* 8 data bits, no parity, one stop bit. */
-    outb(COM1 + 2, 0xC7); /* Enable and clear FIFO. */
-    outb(COM1 + 4, 0x0B); /* IRQs enabled, RTS/DSR set. */
+    outb(COM1 + 1, 0x00);
+    outb(COM1 + 3, 0x80);
+    outb(COM1 + 0, 0x03);
+    outb(COM1 + 1, 0x00);
+    outb(COM1 + 3, 0x03);
+    outb(COM1 + 2, 0xC7);
+    outb(COM1 + 4, 0x0B);
 }
 
 void serial_write(const char *text)
@@ -50,5 +50,23 @@ void serial_write(const char *text)
 
         outb(COM1, (unsigned char)*text);
         ++text;
+    }
+}
+
+void serial_write_u64(uint64_t value)
+{
+    char digits[20];
+    unsigned int count = 0;
+
+    do {
+        digits[count++] = (char)('0' + (value % 10U));
+        value /= 10U;
+    } while (value != 0U && count < sizeof(digits));
+
+    while (count > 0U) {
+        char digit[2];
+        digit[0] = digits[--count];
+        digit[1] = '\0';
+        serial_write(digit);
     }
 }
