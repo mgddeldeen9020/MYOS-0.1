@@ -241,9 +241,7 @@ void desktop_run(struct limine_framebuffer*f){
     if(ny>(int)f->height-CUR_H) ny=(int)f->height-CUR_H;
     cursor_restore(f);cx=nx;cy=ny;
     if((packet[0]&1)&&!(oldbuttons&1)){
-      int docky=(int)f->height-(f->height>500?92:72)-12;
-      if(cy>=docky-10){launchpad=!launchpad;draw_desktop(f);}
-      else if(launchpad){launchpad=0;draw_desktop(f);}
+      handle_click(f,cx,cy);
     }
     oldbuttons=packet[0]&7;cursor_draw(f);
    }
