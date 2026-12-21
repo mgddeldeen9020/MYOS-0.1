@@ -57,9 +57,9 @@ void kernel_main(void)
     }
 
     serial_write("MyOS 0.3: framebuffer initialized.\r\n");
-    desktop_draw(fb);
+    desktop_run(fb);
     serial_write("MyOS 0.3: startup screen rendered.\r\n");
-    serial_write("MyOS 0.4: desktop shell rendered.\r\n");
+    serial_write("MyOS 0.4: interactive desktop started.\r\n");
 
     halt_forever();
 }
