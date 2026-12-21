@@ -1,6 +1,6 @@
 /*
  * MyOS x86_64 kernel.
- * Milestone 0.3: Limine handoff and framebuffer bring-up.
+ * Milestone 0.4: Limine handoff and graphical desktop shell.
  */
 #include <stdint.h>
 #include "limine.h"
@@ -27,59 +27,6 @@ static void halt_forever(void)
 {
     for (;;) {
         __asm__ volatile ("cli; hlt" ::: "memory");
-    }
-}
-
-static uint32_t channel(uint8_t value, uint8_t size, uint8_t shift)
-{
-    uint64_t maximum;
-
-    if (size == 0U) {
-        return 0U;
-    }
-
-    maximum = ((uint64_t)1U << size) - 1U;
-    return (uint32_t)(((uint64_t)value * maximum / 255U) << shift);
-}
-
-static uint32_t rgb(struct limine_framebuffer *fb,
-                    uint8_t red, uint8_t green, uint8_t blue)
-{
-    return channel(red, fb->red_mask_size, fb->red_mask_shift)
-         | channel(green, fb->green_mask_size, fb->green_mask_shift)
-         | channel(blue, fb->blue_mask_size, fb->blue_mask_shift);
-}
-
-static void draw_startup_screen(struct limine_framebuffer *fb)
-{
-    volatile uint32_t *pixels = (volatile uint32_t *)fb->address;
-    uint64_t y;
-    uint64_t x;
-
-    for (y = 0; y < fb->height; ++y) {
-        for (x = 0; x < fb->width; ++x) {
-            uint8_t blue = (uint8_t)(18U + (x * 24U / (fb->width ? fb->width : 1U)));
-            uint8_t green = (uint8_t)(24U + (y * 18U / (fb->height ? fb->height : 1U)));
-            pixels[y * (fb->pitch / 4U) + x] = rgb(fb, 8U, green, blue);
-        }
-    }
-
-    /* A bright startup bar makes a successful graphical handoff obvious. */
-    {
-        uint64_t left = fb->width / 8U;
-        uint64_t right = fb->width - left;
-        uint64_t top = fb->height / 2U;
-        uint64_t bottom = top + (fb->height / 32U) + 1U;
-
-        if (bottom > fb->height) {
-            bottom = fb->height;
-        }
-
-        for (y = top; y < bottom; ++y) {
-            for (x = left; x < right; ++x) {
-                pixels[y * (fb->pitch / 4U) + x] = rgb(fb, 40U, 190U, 255U);
-            }
-        }
     }
 }
 
@@ -111,6 +58,7 @@ void kernel_main(void)
 
     serial_write("MyOS 0.3: framebuffer initialized.\r\n");
     desktop_draw(fb);
+    serial_write("MyOS 0.3: startup screen rendered.\r\n");
     serial_write("MyOS 0.4: desktop shell rendered.\r\n");
 
     halt_forever();
