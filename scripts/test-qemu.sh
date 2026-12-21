@@ -16,7 +16,20 @@ if [[ "$qemu_status" -ne 124 && "$qemu_status" -ne 0 ]]; then
   exit 1
 fi
 
-grep -F "MyOS 0.3: Limine handoff reached." build/qemu-serial.log
-grep -F "MyOS 0.3: framebuffer initialized." build/qemu-serial.log
-grep -F "MyOS 0.5: iOS-style desktop and mouse loop starting." build/qemu-serial.log
-echo "QEMU boot smoke test passed."
+for marker in \
+  "MyOS 0.8: Limine handoff reached." \
+  "MyOS: memory map validated." \
+  "MyOS: memory map entries = " \
+  "MyOS: usable regions = " \
+  "MyOS: usable memory bytes = " \
+  "MyOS: framebuffer initialized." \
+  "MyOS 0.8: desktop starting."
+do
+  if ! grep -Fq "$marker" build/qemu-serial.log; then
+    echo "Missing boot marker: $marker"
+    cat build/qemu-serial.log || true
+    exit 1
+  fi
+done
+
+echo "QEMU boot and memory-map smoke test passed."
