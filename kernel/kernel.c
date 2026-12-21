@@ -57,9 +57,8 @@ void kernel_main(void)
     }
 
     serial_write("MyOS 0.3: framebuffer initialized.\r\n");
+    serial_write("MyOS 0.5: iOS-style desktop and mouse loop starting.\r\n");
     desktop_run(fb);
-    serial_write("MyOS 0.3: startup screen rendered.\r\n");
-    serial_write("MyOS 0.4: interactive desktop started.\r\n");
 
     halt_forever();
 }
