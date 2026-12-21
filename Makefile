@@ -15,10 +15,13 @@ all: $(BUILD)/kernel.elf
 $(BUILD):
 	mkdir -p $(BUILD)
 
-$(BUILD)/kernel.o: kernel/kernel.c kernel/serial.h kernel/limine.h | $(BUILD)
+$(BUILD)/kernel.o: kernel/kernel.c kernel/serial.h kernel/limine.h kernel/desktop.h kernel/memory.h | $(BUILD)
 	$(CC) $(CFLAGS) -Ikernel -c $< -o $@
 
 $(BUILD)/serial.o: kernel/serial.c kernel/serial.h | $(BUILD)
+	$(CC) $(CFLAGS) -Ikernel -c $< -o $@
+
+$(BUILD)/memory.o: kernel/memory.c kernel/memory.h kernel/limine.h | $(BUILD)
 	$(CC) $(CFLAGS) -Ikernel -c $< -o $@
 
 $(BUILD)/desktop.o: kernel/desktop.c kernel/desktop.h kernel/limine.h | $(BUILD)
@@ -27,8 +30,8 @@ $(BUILD)/desktop.o: kernel/desktop.c kernel/desktop.h kernel/limine.h | $(BUILD)
 $(BUILD)/entry.o: kernel/entry.asm | $(BUILD)
 	$(NASM) -f elf64 $< -o $@
 
-$(BUILD)/kernel.elf: $(BUILD)/entry.o $(BUILD)/kernel.o $(BUILD)/serial.o $(BUILD)/desktop.o linker.ld
-	$(LD) $(LDFLAGS) -o $@ $(BUILD)/entry.o $(BUILD)/kernel.o $(BUILD)/serial.o $(BUILD)/desktop.o
+$(BUILD)/kernel.elf: $(BUILD)/entry.o $(BUILD)/kernel.o $(BUILD)/serial.o $(BUILD)/memory.o $(BUILD)/desktop.o linker.ld
+	$(LD) $(LDFLAGS) -o $@ $(BUILD)/entry.o $(BUILD)/kernel.o $(BUILD)/serial.o $(BUILD)/memory.o $(BUILD)/desktop.o
 
 verify: $(BUILD)/kernel.elf
 	bash scripts/verify-kernel.sh $(BUILD)/kernel.elf
