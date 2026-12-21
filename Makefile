@@ -21,10 +21,13 @@ $(BUILD)/kernel.o: kernel/kernel.c kernel/serial.h kernel/limine.h | $(BUILD)
 $(BUILD)/serial.o: kernel/serial.c kernel/serial.h | $(BUILD)
 	$(CC) $(CFLAGS) -Ikernel -c $< -o $@
 
+$(BUILD)/desktop.o: kernel/desktop.c kernel/desktop.h kernel/limine.h | $(BUILD)
+	$(CC) $(CFLAGS) -Ikernel -c $< -o $@
+
 $(BUILD)/entry.o: kernel/entry.asm | $(BUILD)
 	$(NASM) -f elf64 $< -o $@
 
-$(BUILD)/kernel.elf: $(BUILD)/entry.o $(BUILD)/kernel.o $(BUILD)/serial.o linker.ld
+$(BUILD)/kernel.elf: $(BUILD)/entry.o $(BUILD)/kernel.o $(BUILD)/serial.o $(BUILD)/desktop.o $(BUILD)/desktop.o linker.ld
 	$(LD) $(LDFLAGS) -o $@ $(BUILD)/entry.o $(BUILD)/kernel.o $(BUILD)/serial.o
 
 verify: $(BUILD)/kernel.elf
