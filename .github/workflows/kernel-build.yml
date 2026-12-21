@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build-kernel:
-    name: Build x86_64 kernel
+    name: Build and verify x86_64 kernel
     runs-on: ubuntu-24.04
     steps:
       - name: Check out source
@@ -22,24 +22,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang lld nasm make binutils file
 
-      - name: Build kernel
+      - name: Build and verify kernel
         run: |
           set -o pipefail
           mkdir -p build
           make 2>&1 | tee build/build.log
-
-      - name: Verify kernel ELF
-        run: |
-          test -s build/kernel.elf
-          file build/kernel.elf
-          readelf -h build/kernel.elf
-          readelf -S build/kernel.elf
+          make verify 2>&1 | tee -a build/build.log
 
       - name: Upload kernel artifact and build log
         if: always() && hashFiles('build/kernel.elf') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: myos-0.1-kernel
+          name: myos-0.2-kernel
           path: |
             build/kernel.elf
             build/build.log
