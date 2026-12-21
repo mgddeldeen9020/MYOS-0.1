@@ -77,12 +77,17 @@ int page_allocator_init(const struct limine_memmap_response *map,
     allocator_stats.allocated_pages = 0;
     direct_map_offset = hhdm_offset;
     allocator_ready = 0;
+    allocator_map_count = 0;
+    allocator_map_entries = 0;
 
     if (map == 0 || map->entries == 0 || map->entry_count == 0
         || map->entry_count > MYOS_MAX_MEMMAP_ENTRIES
         || hhdm_offset == 0) {
         return 0;
     }
+
+    allocator_map_count = map->entry_count;
+    allocator_map_entries = map->entries;
 
     /* Build a singly linked list in the first word of each free page.
      * Non-usable regions (kernel, modules, firmware, framebuffer, etc.)
