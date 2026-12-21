@@ -1,7 +1,9 @@
 /*
  * MyOS kernel entry point.
- * Milestone 0.1: freestanding x86_64 build foundation.
+ * Milestone 0.2: kernel diagnostics and serial output.
  */
+
+#include "serial.h"
 
 typedef unsigned short u16;
 
@@ -20,7 +22,9 @@ static void write_text(const char *text)
 
 void kernel_main(void)
 {
-    write_text("MyOS 0.1 - independent x86_64 kernel");
+    serial_init();
+    serial_write("MyOS 0.2: kernel entry reached.\r\n");
+    write_text("MyOS 0.2 - x86_64 kernel started");
 
     for (;;) {
         __asm__ volatile ("hlt");
