@@ -1,45 +1,46 @@
-# MyOS 0.2
+# MyOS 0.3 — PC
 
-MyOS is an independent operating-system project targeting x86_64 PCs with Intel and AMD processors.
+MyOS is an independent operating-system project for x86_64 PCs with Intel and AMD processors. It is not a Linux distribution.
 
-## Current stage
+## Current milestone: Limine boot and framebuffer bring-up
 
-**Milestone 0.2 — kernel diagnostics foundation**
+The kernel now requests the Limine base protocol and an RGB framebuffer, initializes COM1 serial diagnostics, and renders a simple startup screen through the framebuffer. The Limine bootloader is kept separate from the kernel.
 
-The repository currently builds a freestanding 64-bit kernel ELF. The kernel initializes the legacy COM1 serial port and writes a startup message to serial output and VGA text memory.
-
-This is **not yet a bootable ISO**. A compatible bootloader handoff (planned: Limine), memory-map setup, and emulator boot test are still required before the kernel can be launched as a complete system.
+GitHub Actions builds the freestanding kernel, creates a BIOS/UEFI bootable ISO using the pinned Limine v9.2.3 binary release, and boots that ISO in QEMU. The smoke test checks the kernel's serial messages to confirm that the bootloader handoff and framebuffer initialization were reached.
 
 ## Build locally
 
-Requirements: Clang/LLVM with LLD, NASM, GNU binutils, and Make.
+Install Clang/LLD, NASM, GNU Make, Git, xorriso and QEMU.
 
 ```sh
 make
 make verify
+make iso
+bash scripts/test-qemu.sh
 ```
 
-The kernel ELF is written to `build/kernel.elf`.
+The kernel is written to `build/kernel.elf` and the bootable ISO to `build/myos.iso`.
 
 ## Automatic cloud validation
 
-GitHub Actions runs on pushes to `main`, pull requests, and manual dispatch. It compiles the kernel, verifies the ELF architecture and required symbols, rejects unresolved symbols, and uploads the kernel ELF and build log as artifacts.
-
-Open the **Actions** tab to inspect the latest run and download its artifact.
+Every push to `main`, pull request, or manual workflow dispatch runs the build and QEMU smoke test. The workflow uploads the kernel, ISO and logs as a downloadable artifact.
 
 ## Roadmap
 
-- [x] Establish x86_64 freestanding kernel build
-- [x] Add COM1 serial initialization and kernel startup logging
-- [x] Verify ELF type, architecture, entry symbols, and unresolved symbols in CI
-- [ ] Integrate Limine boot protocol
-- [ ] Produce a bootable ISO
-- [ ] Add QEMU boot smoke test and serial-log assertion
-- [ ] Add memory management and CPU exception handling
-- [ ] Add framebuffer graphics and keyboard input
-- [ ] Add PCI/ACPI and hardware drivers
-- [ ] Build the MyOS desktop environment
+- [x] Freestanding x86_64 kernel build
+- [x] COM1 serial diagnostics
+- [x] ELF architecture and symbol verification
+- [x] Limine boot protocol request and handoff
+- [x] BIOS/UEFI ISO packaging
+- [x] QEMU boot smoke test with serial assertions
+- [x] Initial RGB framebuffer startup screen
+- [ ] CPU exception and interrupt handling (IDT)
+- [ ] Physical and virtual memory management
+- [ ] Keyboard and mouse input
+- [ ] PCI and ACPI discovery
+- [ ] Graphics subsystem, window manager and desktop shell
+- [ ] Storage and filesystem drivers
 
-## Safety
+## Safety and limitations
 
-Build and test in emulators first. Never write an image to a physical disk unless the user explicitly requests it and confirms the target device.
+The ISO is intended for emulator testing first. No workflow writes to a physical disk or changes host boot settings. The current framebuffer output is only an early startup screen, not a full desktop environment. Hardware-specific drivers and native installation are not implemented yet.
