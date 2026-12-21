@@ -27,8 +27,8 @@ $(BUILD)/desktop.o: kernel/desktop.c kernel/desktop.h kernel/limine.h | $(BUILD)
 $(BUILD)/entry.o: kernel/entry.asm | $(BUILD)
 	$(NASM) -f elf64 $< -o $@
 
-$(BUILD)/kernel.elf: $(BUILD)/entry.o $(BUILD)/kernel.o $(BUILD)/serial.o $(BUILD)/desktop.o $(BUILD)/desktop.o linker.ld
-	$(LD) $(LDFLAGS) -o $@ $(BUILD)/entry.o $(BUILD)/kernel.o $(BUILD)/serial.o
+$(BUILD)/kernel.elf: $(BUILD)/entry.o $(BUILD)/kernel.o $(BUILD)/serial.o $(BUILD)/desktop.o linker.ld
+	$(LD) $(LDFLAGS) -o $@ $(BUILD)/entry.o $(BUILD)/kernel.o $(BUILD)/serial.o $(BUILD)/desktop.o
 
 verify: $(BUILD)/kernel.elf
 	bash scripts/verify-kernel.sh $(BUILD)/kernel.elf
