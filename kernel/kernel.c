@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include "limine.h"
 #include "serial.h"
+#include "desktop.h"
 
 __attribute__((used, section(".limine_requests")))
 static volatile LIMINE_BASE_REVISION(3)
@@ -109,8 +110,8 @@ void kernel_main(void)
     }
 
     serial_write("MyOS 0.3: framebuffer initialized.\r\n");
-    draw_startup_screen(fb);
-    serial_write("MyOS 0.3: startup screen rendered.\r\n");
+    desktop_draw(fb);
+    serial_write("MyOS 0.4: desktop shell rendered.\r\n");
 
     halt_forever();
 }
