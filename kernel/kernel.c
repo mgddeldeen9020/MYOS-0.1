@@ -1,6 +1,6 @@
 /*
  * MyOS x86_64 kernel.
- * Milestone 0.8: boot diagnostics and validated physical memory map.
+ * Milestone 0.9: validated memory map and physical page allocator.
  */
 #include <stdint.h>
 #include "limine.h"
@@ -45,13 +45,54 @@ static void halt_forever(void)
     }
 }
 
+static void allocator_self_test(void)
+{
+    struct page_allocator_stats before;
+    struct page_allocator_stats after;
+    void *page;
+
+    page_allocator_get_stats(&before);
+    page = page_alloc();
+    if (page == 0) {
+        serial_write("MyOS: page allocation self-test FAILED.\r\n");
+        halt_forever();
+    }
+
+    page_allocator_get_stats(&after);
+    if (after.allocated_pages != before.allocated_pages + 1U
+        || after.free_pages + 1U != before.free_pages) {
+        serial_write("MyOS: page allocation accounting FAILED.\r\n");
+        halt_forever();
+    }
+    serial_write("MyOS: page allocation self-test passed.\r\n");
+
+    if (!page_free(page)) {
+        serial_write("MyOS: page release self-test FAILED.\r\n");
+        halt_forever();
+    }
+    if (page_free(page)) {
+        serial_write("MyOS: double-free protection FAILED.\r\n");
+        halt_forever();
+    }
+
+    page_allocator_get_stats(&after);
+    if (after.free_pages != before.free_pages
+        || after.allocated_pages != before.allocated_pages) {
+        serial_write("MyOS: page release accounting FAILED.\r\n");
+        halt_forever();
+    }
+    serial_write("MyOS: page release self-test passed.\r\n");
+    serial_write("MyOS: double-free protection passed.\r\n");
+}
+
 void kernel_main(void)
 {
     struct limine_framebuffer *fb;
     struct memory_stats memory;
+    struct page_allocator_stats pages;
 
     serial_init();
-    serial_write("MyOS 0.8: Limine handoff reached.\r\n");
+    serial_write("MyOS 0.9: Limine handoff reached.\r\n");
 
     if (!LIMINE_BASE_REVISION_SUPPORTED) {
         serial_write("MyOS: unsupported Limine base revision.\r\n");
@@ -73,6 +114,19 @@ void kernel_main(void)
     serial_write_u64(memory.usable_bytes);
     serial_write("\r\n");
 
+    if (hhdm_request.response == 0
+        || !page_allocator_init(memmap_request.response,
+                                hhdm_request.response->offset)) {
+        serial_write("MyOS: physical page allocator initialization FAILED.\r\n");
+        halt_forever();
+    }
+
+    page_allocator_get_stats(&pages);
+    serial_write("MyOS: page allocator initialized. Free pages = ");
+    serial_write_u64(pages.free_pages);
+    serial_write("\r\n");
+    allocator_self_test();
+
     if (framebuffer_request.response == 0
         || framebuffer_request.response->framebuffer_count == 0U) {
         serial_write("MyOS: no framebuffer supplied by bootloader.\r\n");
@@ -88,7 +142,7 @@ void kernel_main(void)
     }
 
     serial_write("MyOS: framebuffer initialized.\r\n");
-    serial_write("MyOS 0.8: desktop starting.\r\n");
+    serial_write("MyOS 0.9: desktop starting.\r\n");
     desktop_run(fb);
 
     halt_forever();
