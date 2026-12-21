@@ -1,14 +1,14 @@
-# MyOS 0.4 — PC
+# MyOS 0.5 — PC
 
-MyOS is an independent operating-system project for x86_64 PCs with Intel and AMD processors. It is not a Linux distribution.
+MyOS is an independent x86_64 PC operating-system project for Intel and AMD systems. It is not a Linux distribution.
 
-## Current milestone: Limine boot and framebuffer bring-up
+## Current milestone: iOS-inspired graphical desktop
 
-The kernel now requests the Limine base protocol and an RGB framebuffer, initializes COM1 serial diagnostics, and renders a first desktop shell through the framebuffer, including desktop shortcuts, a welcome window, taskbar, Start menu preview and search area. The Limine bootloader is kept separate from the kernel.
+The Limine-booted kernel initializes an RGB framebuffer and COM1 diagnostics, then draws an iOS-inspired desktop: gradient wallpaper, app-style icons, a floating dock, a welcome panel and an app-library overlay.
 
-GitHub Actions builds the freestanding kernel, creates a BIOS/UEFI bootable ISO using the pinned Limine v9.2.3 binary release, and boots that ISO in QEMU. The smoke test checks the kernel's serial messages to confirm that the bootloader handoff and framebuffer initialization were reached.
+A polling PS/2 mouse driver initializes the auxiliary port, reads three-byte mouse packets, moves a software cursor and detects left-button clicks. Clicking the dock toggles the app-library overlay. This is an early input milestone, not a complete desktop environment: the displayed app icons do not launch real applications yet.
 
-## Build locally
+## Build and test
 
 Install Clang/LLD, NASM, GNU Make, Git, xorriso and QEMU.
 
@@ -23,26 +23,24 @@ The kernel is written to `build/kernel.elf` and the bootable ISO to `build/myos.
 
 ## Automatic cloud validation
 
-Every push to `main`, pull request, or manual workflow dispatch runs the build and QEMU smoke test. The workflow uploads the kernel, ISO and logs as a downloadable artifact.
+Every push to `main`, pull request, or manual workflow dispatch builds the kernel, packages a BIOS/UEFI ISO and runs a QEMU boot smoke test. The workflow uploads the ISO, kernel and logs as an artifact.
 
 ## Roadmap
 
-- [x] Freestanding x86_64 kernel build
-- [x] COM1 serial diagnostics
-- [x] ELF architecture and symbol verification
-- [x] Limine boot protocol request and handoff
-- [x] BIOS/UEFI ISO packaging
-- [x] QEMU boot smoke test with serial assertions
-- [x] Initial RGB framebuffer startup screen
-- [x] First graphical desktop shell with desktop icons, taskbar and Start menu preview
-- [ ] Mouse and keyboard input for clickable controls
-- [ ] CPU exception and interrupt handling (IDT)
-- [ ] Physical and virtual memory management
-- [ ] Keyboard and mouse input
-- [ ] PCI and ACPI discovery
-- [ ] Graphics subsystem, window manager and desktop shell
+- [x] Freestanding x86_64 kernel build and ELF verification
+- [x] Limine boot protocol and BIOS/UEFI ISO
+- [x] COM1 diagnostics and QEMU boot smoke test
+- [x] RGB framebuffer desktop
+- [x] iOS-inspired wallpaper, app icons, welcome panel and floating dock
+- [x] PS/2 mouse initialization, pointer movement and left-click detection
+- [x] Dock click toggles the app-library overlay
+- [ ] USB HID mouse and keyboard support
+- [ ] Keyboard input and shortcuts
+- [ ] IDT, CPU exceptions and interrupt-driven input
+- [ ] Real application launching and window management
+- [ ] Physical/virtual memory management, PCI and ACPI
 - [ ] Storage and filesystem drivers
 
-## Safety and limitations
+## Limitations and safety
 
-The ISO is intended for emulator testing first. No workflow writes to a physical disk or changes host boot settings. The current desktop is a visual first milestone: the Start, Search, app shortcuts and window controls are drawn but are not interactive yet. Keyboard/mouse drivers, window management, applications, storage and filesystem support are still future work. Hardware-specific drivers and native installation are not implemented yet.
+The ISO is for emulator testing first. The workflow does not write to a physical disk or change host boot settings. Mouse input currently depends on a PS/2-compatible controller or firmware/virtual-machine PS/2 emulation; native USB HID support is not implemented. App tiles are currently visual placeholders, and only the dock click toggles the app-library overlay. The project is not yet a daily-use operating system.
