@@ -22,6 +22,9 @@ for marker in \
   "MyOS: memory map entries = " \
   "MyOS: usable regions = " \
   "MyOS: usable memory bytes = " \
+  "MyOS: page allocator initialized. Free pages = " \
+  "MyOS: page allocation self-test passed." \
+  "MyOS: page release self-test passed." \
   "MyOS: framebuffer initialized." \
   "MyOS 0.8: desktop starting."
 do
@@ -32,4 +35,4 @@ do
   fi
 done
 
-echo "QEMU boot and memory-map smoke test passed."
+echo "QEMU boot, memory-map and page allocator smoke tests passed."
