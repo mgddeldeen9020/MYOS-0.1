@@ -32,7 +32,7 @@ Every push to `main`, pull request and manual workflow dispatch builds and verif
 ## Daily-use roadmap
 
 1. [x] Freestanding x86_64 build, Limine boot, framebuffer and QEMU smoke test.
-2. [x] Query and validate Limine physical memory map.
+2. [x] Query and validate Limine physical memory map.\n3. [x] Physical page allocator (4 KiB free-list pages) with allocation/release boot self-test.\n4. [ ] Kernel virtual memory and heap allocator.
 3. [ ] Physical page-frame allocator with reserved-region safety and unit tests.
 4. [ ] Kernel virtual memory and heap allocator.
 5. [ ] GDT/IDT, exception handlers, PIC/APIC and timer interrupts.
