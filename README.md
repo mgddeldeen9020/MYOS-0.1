@@ -1,8 +1,8 @@
-# MyOS 0.6 — PC
+# MyOS 0.7 — PC
 
 MyOS is an independent x86_64 PC operating-system project for Intel and AMD systems. It is not a Linux distribution.
 
-## Current milestone: macOS + iOS-inspired desktop
+## Current milestone: MyOS 2026 desktop
 
 The Limine-booted kernel initializes an RGB framebuffer and COM1 diagnostics, then draws a redesigned desktop combining:
 - A macOS-inspired top menu/status bar.
@@ -12,7 +12,7 @@ The Limine-booted kernel initializes an RGB framebuffer and COM1 diagnostics, th
 - A floating iOS-inspired Dock with rounded app icons.
 - An App Library overlay.
 
-A polling PS/2 mouse driver initializes the auxiliary port, reads three-byte mouse packets, moves a software cursor and detects left-button clicks. Clicking the Dock toggles the App Library overlay. This remains an early graphical milestone: app icons are visual placeholders and do not launch real applications yet.
+A polling PS/2 mouse driver initializes the auxiliary port, reads three-byte mouse packets, moves a software cursor and detects left-button clicks. The Dock and desktop shortcuts open basic built-in placeholder views; the window controls close, minimize, and maximize the current window. The app views are still UI prototypes, not full filesystem, browser, media, or settings implementations.
 
 ## Build and test
 
@@ -50,4 +50,4 @@ Every push to `main`, pull request, or manual workflow dispatch builds the kerne
 
 ## Limitations and safety
 
-The ISO is for emulator testing first. The workflow does not write to a physical disk or change host boot settings. Mouse input currently depends on a PS/2-compatible controller or firmware/virtual-machine PS/2 emulation; native USB HID support is not implemented. App tiles are currently visual placeholders, and only the Dock click toggles the App Library overlay. The project is not yet a daily-use operating system.
+The ISO is for emulator testing first. The workflow does not write to a physical disk or change host boot settings. Mouse input currently depends on a PS/2-compatible controller or firmware/virtual-machine PS/2 emulation; native USB HID support is not implemented. App tiles are currently visual placeholders, and the built-in app views are prototypes rather than complete applications. The project is not yet a daily-use operating system.
