@@ -9,7 +9,9 @@ struct free_page {
 static struct free_page *free_list;
 static struct page_allocator_stats allocator_stats;
 static uint64_t direct_map_offset;
-static int allocator_ready;\nstatic uint64_t allocator_map_count;\nstatic struct limine_memmap_entry **allocator_map_entries;
+static int allocator_ready;
+static uint64_t allocator_map_count;
+static struct limine_memmap_entry **allocator_map_entries;
 
 static int add_overflow_u64(uint64_t a, uint64_t b)
 {
@@ -185,10 +187,6 @@ int page_free(void *page)
         int is_usable = 0;
 
         for (i = 0; i < allocator_map_count; ++i) {
-            /* The exact entry count is checked below through the map snapshot. */
-            if (i >= allocator_map_count) {
-                break;
-            }
             if (allocator_map_entries[i]->type == LIMINE_MEMMAP_USABLE) {
                 uint64_t base = allocator_map_entries[i]->base;
                 uint64_t length = allocator_map_entries[i]->length;
@@ -200,6 +198,16 @@ int page_free(void *page)
         }
         if (!is_usable) {
             return 0;
+        }
+    }
+
+    /* Reject a double-free before linking the page again. */
+    {
+        struct free_page *cursor;
+        for (cursor = free_list; cursor != 0; cursor = cursor->next) {
+            if (cursor == page) {
+                return 0;
+            }
         }
     }
 
