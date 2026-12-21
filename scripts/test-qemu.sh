@@ -17,7 +17,7 @@ if [[ "$qemu_status" -ne 124 && "$qemu_status" -ne 0 ]]; then
 fi
 
 for marker in \
-  "MyOS 0.8: Limine handoff reached." \
+  "MyOS 0.9: Limine handoff reached." \
   "MyOS: memory map validated." \
   "MyOS: memory map entries = " \
   "MyOS: usable regions = " \
@@ -25,8 +25,9 @@ for marker in \
   "MyOS: page allocator initialized. Free pages = " \
   "MyOS: page allocation self-test passed." \
   "MyOS: page release self-test passed." \
+  "MyOS: double-free protection passed." \
   "MyOS: framebuffer initialized." \
-  "MyOS 0.8: desktop starting."
+  "MyOS 0.9: desktop starting."
 do
   if ! grep -Fq "$marker" build/qemu-serial.log; then
     echo "Missing boot marker: $marker"
