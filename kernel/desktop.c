@@ -93,16 +93,16 @@ static int mouse_init(void){
 }
 #define CUR_W 12
 #define CUR_H 18
+static const uint16_t cursor_shape[CUR_H]={1,3,7,15,31,63,127,255,511,63,47,39,71,131,3,3,6,4};
 static uint32_t saved[CUR_H][CUR_W];
 static int cx,cy,drawn=0;
 static void cursor_restore(struct limine_framebuffer*f){
  int x,y;if(!drawn)return;
- for(y=0;y<CUR_H;y++)for(x=0;x<CUR_W;x++)put(f,cx+x,cy+y,saved[y][x]);
+ for(y=0;y<CUR_H;y++)for(x=0;x<CUR_W;x++)if(cursor_shape[y]&(1U<<x))put(f,cx+x,cy+y,saved[y][x]);
  drawn=0;
 }
 static void cursor_draw(struct limine_framebuffer*f){
- static const uint16_t shape[CUR_H]={1,3,7,15,31,63,127,255,511,63,47,39,71,131,3,3,6,4};
- int x,y;for(y=0;y<CUR_H;y++)for(x=0;x<CUR_W;x++)if(shape[y]&(1U<<x)){
+ int x,y;for(y=0;y<CUR_H;y++)for(x=0;x<CUR_W;x++)if(cursor_shape[y]&(1U<<x)){
   if(cx+x<(int)f->width&&cy+y<(int)f->height){saved[y][x]=get(f,cx+x,cy+y);put(f,cx+x,cy+y,(x==0||y==0)?rgb(f,0,0,0):rgb(f,255,255,255));}}
  drawn=1;
 }
