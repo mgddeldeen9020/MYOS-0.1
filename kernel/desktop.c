@@ -209,19 +209,45 @@ static int mouse_init(void){
  if(!mouse_cmd(0xF6))return 0;
  return mouse_cmd(0xF4);
 }
-#define CUR_W 12
-#define CUR_H 18
-static const uint16_t cursor_shape[CUR_H]={1,3,7,15,31,63,127,255,511,63,47,39,71,131,3,3,6,4};
-static uint32_t saved[CUR_H][CUR_W];
+/* Modern MyOS pointer: crisp white fill, dark outline, cyan detail and soft shadow. */
+#define CUR_W 14
+#define CUR_H 22
+#define CUR_SAVE_W 16
+#define CUR_SAVE_H 24
+static const uint16_t cursor_shape[CUR_H]={
+ 0x0001,0x0003,0x0007,0x000F,0x001F,0x003F,0x007F,0x00FF,
+ 0x01FF,0x03FF,0x07FF,0x0FFF,0x1FFF,0x1FFF,0x1F9F,0x1E1F,
+ 0x1C3F,0x187F,0x10FF,0x00FE,0x007C,0x0038
+};
+static uint32_t saved[CUR_SAVE_H][CUR_SAVE_W];
 static int cx,cy,drawn=0;
+static int cursor_pixel(int x,int y){
+ return x>=0&&x<CUR_W&&y>=0&&y<CUR_H&&(cursor_shape[y]&(1U<<x));
+}
 static void cursor_restore(struct limine_framebuffer*f){
  int x,y;if(!drawn)return;
- for(y=0;y<CUR_H;y++)for(x=0;x<CUR_W;x++)if(cursor_shape[y]&(1U<<x))put(f,cx+x,cy+y,saved[y][x]);
+ for(y=0;y<CUR_SAVE_H;y++)for(x=0;x<CUR_SAVE_W;x++)
+  put(f,cx+x,cy+y,saved[y][x]);
  drawn=0;
 }
 static void cursor_draw(struct limine_framebuffer*f){
- int x,y;for(y=0;y<CUR_H;y++)for(x=0;x<CUR_W;x++)if(cursor_shape[y]&(1U<<x)){
-  if(cx+x<(int)f->width&&cy+y<(int)f->height){saved[y][x]=get(f,cx+x,cy+y);put(f,cx+x,cy+y,(x==0||y==0)?rgb(f,0,0,0):rgb(f,255,255,255));}}
+ int x,y;
+ uint32_t shadow=rgb(f,12,25,48),outline=rgb(f,12,22,38);
+ uint32_t white=rgb(f,250,252,255),cyan=rgb(f,75,220,245);
+ for(y=0;y<CUR_SAVE_H;y++)for(x=0;x<CUR_SAVE_W;x++)
+  if(cx+x<(int)f->width&&cy+y<(int)f->height)
+   saved[y][x]=get(f,cx+x,cy+y);
+ /* Offset shadow gives the pointer a subtle floating appearance. */
+ for(y=0;y<CUR_H;y++)for(x=0;x<CUR_W;x++)
+  if(cursor_pixel(x,y))put(f,cx+x+2,cy+y+2,shadow);
+ /* Draw a dark silhouette, then a bright inset. */
+ for(y=0;y<CUR_H;y++)for(x=0;x<CUR_W;x++)if(cursor_pixel(x,y)){
+  int inside=cursor_pixel(x-1,y)&&cursor_pixel(x+1,y)&&
+             cursor_pixel(x,y-1)&&cursor_pixel(x,y+1);
+  put(f,cx+x,cy+y,inside?white:outline);
+ }
+ /* A restrained cyan highlight on the lower shaft. */
+ for(y=15;y<20;y++)if(cursor_pixel(2,y))put(f,cx+2,cy+y,cyan);
  drawn=1;
 }
 void desktop_run(struct limine_framebuffer*f){
