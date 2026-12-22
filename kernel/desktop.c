@@ -77,7 +77,6 @@ static void draw_desktop(struct limine_framebuffer*f){
  int dw=small?w-24:500;
  uint32_t white=C(f,255,255,255),ink=C(f,30,43,68);
  uint32_t muted=C(f,104,121,148),blue=C(f,67,125,245);
- uint32_t cyan=C(f,81,205,226),violet=C(f,139,112,239);
  uint32_t panel=C(f,250,252,255),panel2=C(f,239,245,253);
  uint32_t border=C(f,220,229,242);
  dock_w=dw;dock_x=(w-dw)/2;dock_y=h-dh-(small?8:18);
@@ -204,7 +203,7 @@ static void draw_desktop(struct limine_framebuffer*f){
 }
 static void launch(int a){active_app=a;window_open=1;window_minimized=0;launchpad=0;menu_open=0;}
 static void handle_click(struct limine_framebuffer*f,int x,int y){
- int w=(int)f->width,h=(int)f->height,bar=w<700?34:42;
+ int w=(int)f->width,h=(int)f->height,bar=w<700?38:48;
  int ix=dock_x+14,gap=(dock_w-72)/4;
  if(y<bar){if(x<60)menu_open=!menu_open;else menu_open=0;draw_desktop(f);return;}
  if(menu_open){menu_open=0;if(y<bar+125)launch(APP_SETTINGS);draw_desktop(f);return;}
@@ -223,8 +222,8 @@ static void handle_click(struct limine_framebuffer*f,int x,int y){
  }
  if(x<100&&y<bar+190){if(y<bar+100)launch(APP_FILES);else launch(APP_PHOTOS);draw_desktop(f);return;}
  if(window_open&&!window_minimized){
-  int ww=window_maximized?w-28:(w<700?w-24:720),wh=window_maximized?h-bar-120:(w<700?(h>620?350:290):470);
-  int wx=(w-ww)/2,wy=window_maximized?bar+10:(h-wh-(w<700?84:106))/2;
+  int ww=window_maximized?w-28:(w<700?w-24:720),wh=window_maximized?h-bar-(w<700?82:94)-44:(w<700?(h>620?350:290):470);
+  int wx=(w-ww)/2,wy=window_maximized?bar+8:(h-wh-(w<700?82:94))/2;
   if(y>=wy&&y<wy+48){
    if(x<wx+34){window_open=0;window_minimized=0;}
    else if(x<wx+56)window_minimized=1;
@@ -263,7 +262,8 @@ static int cursor_pixel(int x,int y){
 static void cursor_restore(struct limine_framebuffer*f){
  int x,y;if(!drawn)return;
  for(y=0;y<CUR_SAVE_H;y++)for(x=0;x<CUR_SAVE_W;x++)
-  put(f,cx+x,cy+y,saved[y][x]);
+  if(cx+x<(int)f->width&&cy+y<(int)f->height)
+   put(f,cx+x,cy+y,saved[y][x]);
  drawn=0;
 }
 static void cursor_draw(struct limine_framebuffer*f){
@@ -299,8 +299,12 @@ void desktop_run(struct limine_framebuffer*f){
    if(idx==3){idx=0;int nx=cx+(int8_t)packet[1],ny=cy-(int8_t)packet[2];
     if(nx<0) nx=0;
     if(ny<0) ny=0;
-    if(nx>(int)f->width-CUR_W) nx=(int)f->width-CUR_W;
-    if(ny>(int)f->height-CUR_H) ny=(int)f->height-CUR_H;
+    int max_x=(int)f->width-CUR_SAVE_W;
+    int max_y=(int)f->height-CUR_SAVE_H;
+    if(max_x<0)max_x=0;
+    if(max_y<0)max_y=0;
+    if(nx>max_x)nx=max_x;
+    if(ny>max_y)ny=max_y;
     cursor_restore(f);cx=nx;cy=ny;
     if((packet[0]&1)&&!(oldbuttons&1)){
       handle_click(f,cx,cy);
