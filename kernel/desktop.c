@@ -72,98 +72,134 @@ static void draw_card(struct limine_framebuffer*f,int x,int y,int w,int h,uint32
 }
 static void draw_desktop(struct limine_framebuffer*f){
  int w=(int)f->width,h=(int)f->height,x,y;
- int small=w<700,bar=small?34:42;
- int dw=small?w-28:440,dh=small?76:88;
- uint32_t white=C(f,255,255,255),ink=C(f,27,39,59),sub=C(f,94,111,135);
- uint32_t blue=C(f,52,132,235),glass=C(f,239,245,253),line=C(f,207,220,238);
+ int small=w<700,bar=small?38:48;
+ int dh=small?82:94;
+ int dw=small?w-24:500;
+ uint32_t white=C(f,255,255,255),ink=C(f,30,43,68);
+ uint32_t muted=C(f,104,121,148),blue=C(f,67,125,245);
+ uint32_t cyan=C(f,81,205,226),violet=C(f,139,112,239);
+ uint32_t panel=C(f,250,252,255),panel2=C(f,239,245,253);
+ uint32_t border=C(f,220,229,242);
  dock_w=dw;dock_x=(w-dw)/2;dock_y=h-dh-(small?8:18);
- /* Modern layered blue-violet wallpaper. */
+
+ /* Bright 2026 wallpaper: cool sky gradient with soft color blooms. */
  for(y=0;y<h;y++){
   int t=(y*255)/(h?h:1);
-  rect(f,0,y,w,1,C(f,13+t/4,42+t/3,91+t/2));
+  rect(f,0,y,w,1,C(f,218-t/5,237-t/7,255));
  }
  for(y=0;y<h;y+=2)for(x=0;x<w;x+=2){
   int dx=x-(w*3/4),dy=y-(h/3);
-  if(dx*dx+dy*dy<(h/2)*(h/2)){
-   int k=dx+dy+h/2;if(k<0)k=0;if(k>255)k=255;
-   put(f,x,y,C(f,30+k/5,88+k/3,165+k/3));
+  int r=(w<h?w:h)/2;
+  if(dx*dx+dy*dy<r*r){
+   int k=255-(dx*dx+dy*dy)/(r?r:1);
+   if(k<0)k=0;if(k>255)k=255;
+   put(f,x,y,C(f,220-k/12,218-k/9,255));
   }
+  dx=x-w/5;dy=y-h*3/4;
+  if(dx*dx+dy*dy<(r/2)*(r/2))put(f,x,y,C(f,185,224,250));
  }
- /* Frosted top menu bar. */
- rect(f,0,0,w,bar,C(f,232,240,251));
- label(f,14,small?12:15,"MYOS",ink,small?1:2);
- label(f,small?74:104,small?13:16,"FILE",ink,1);
- label(f,small?116:158,small?13:16,"EDIT",ink,1);
- label(f,small?158:212,small?13:16,"VIEW",ink,1);
- label(f,small?202:270,small?13:16,"WINDOW",ink,1);
- label(f,w-(small?86:130),small?13:16,"WIFI",ink,1);
- label(f,w-(small?42:66),small?13:16,"100",ink,1);
- /* Desktop shortcuts. */
- app(f,small?12:28,bar+25,C(f,62,145,238),"FILES");
- app(f,small?12:28,bar+105,C(f,238,151,75),"PHOTOS");
- if(!small){app(f,28,bar+185,C(f,65,185,145),"MUSIC");app(f,28,bar+265,C(f,105,125,235),"BROWSER");}
- /* Main window. */
+
+ /* Airy floating menu bar. */
+ roundrect(f,10,8,w-20,bar-10,15,C(f,250,253,255));
+ label(f,24,small?19:20,"MYOS",ink,small?1:2);
+ label(f,small?78:112,small?20:22,"FILE",muted,1);
+ label(f,small?120:164,small?20:22,"EDIT",muted,1);
+ if(!small)label(f,216,22,"VIEW",muted,1);
+ label(f,w-(small?92:142),small?20:22,"WIFI",muted,1);
+ label(f,w-(small?48:76),small?20:22,"100",muted,1);
+
+ /* Desktop shortcuts with consistent spacing. */
+ app(f,small?14:30,bar+24,C(f,67,139,239),"FILES");
+ app(f,small?14:30,bar+105,C(f,242,165,93),"PHOTOS");
+ if(!small){
+  app(f,30,bar+186,C(f,65,181,151),"MUSIC");
+  app(f,30,bar+267,C(f,130,112,235),"BROWSER");
+ }
+
+ /* Main app window: clean titlebar, sidebar and bright content surface. */
  if(window_open&&!window_minimized){
-  int ww=window_maximized?w-36:(small?w-36:650);
-  int wh=window_maximized?h-bar-dh-46:(small?300:410);
-  int wx=(w-ww)/2,wy=window_maximized?bar+10:(h-wh-dh)/2;
-  if(wy<bar+10)wy=bar+10;
-  draw_card(f,wx,wy,ww,wh,glass,line);
-  roundrect(f,wx,wy,ww,48,20,C(f,224,234,247));rect(f,wx,wy+25,ww,23,C(f,224,234,247));
-  roundrect(f,wx+17,wy+17,13,13,7,C(f,246,91,91));
-  roundrect(f,wx+39,wy+17,13,13,7,C(f,247,190,69));
-  roundrect(f,wx+61,wy+17,13,13,7,C(f,50,190,105));
-  label(f,wx+ww/2-24,wy+19,"MYOS",ink,1);
+  int ww=window_maximized?w-28:(small?w-24:720);
+  int wh=window_maximized?h-bar-dh-44:(small?(h>620?350:290):470);
+  int wx=(w-ww)/2,wy=window_maximized?bar+8:(h-wh-dh)/2;
+  if(wy<bar+8)wy=bar+8;
+  draw_card(f,wx,wy,ww,wh,panel,border);
+  roundrect(f,wx,wy,ww,52,20,C(f,246,249,254));
+  rect(f,wx,wy+28,ww,24,C(f,246,249,254));
+  roundrect(f,wx+17,wy+19,12,12,6,C(f,255,103,112));
+  roundrect(f,wx+39,wy+19,12,12,6,C(f,255,195,77));
+  roundrect(f,wx+61,wy+19,12,12,6,C(f,54,195,125));
+  label(f,wx+ww/2-24,wy+22,"MYOS",ink,1);
+
+  /* Sidebar rail. */
+  rect(f,wx+1,wy+52,small?72:150,wh-53,C(f,242,246,252));
+  label(f,wx+14,wy+75,"HOME",blue,1);
+  if(!small){
+   label(f,wx+14,wy+111,"APPS",muted,1);
+   label(f,wx+14,wy+143,"FILES",muted,1);
+   label(f,wx+14,wy+175,"SETTINGS",muted,1);
+   rect(f,wx+150,wy+52,1,wh-53,border);
+  }
+
+  int left=wx+(small?88:174);
+  int avail=ww-(small?104:198);
   if(active_app==APP_HOME){
-   label(f,wx+30,wy+82,"WELCOME TO MYOS",ink,2);
-   label(f,wx+30,wy+119,"A NEW DESKTOP EXPERIENCE",C(f,55,125,205),1);
-   rect(f,wx+30,wy+148,ww-60,2,line);
-   label(f,wx+30,wy+177,"DESIGNED FOR YOUR DIGITAL LIFE",ink,1);
-   label(f,wx+30,wy+205,"CHOOSE AN APP FROM THE DOCK",sub,1);
-   pill(f,wx+30,wy+wh-62,142,38,blue);
-   label(f,wx+56,wy+wh-48,"GET STARTED",white,1);
+   label(f,left,wy+83,"GOOD TO SEE YOU",ink,small?1:2);
+   label(f,left,wy+111,"WELCOME TO YOUR NEW DESKTOP",muted,1);
+   /* Hero gradient-like card. */
+   roundrect(f,left,wy+132,avail,small?82:112,16,C(f,91,145,245));
+   roundrect(f,left+avail/2,wy+132,avail/2,small?82:112,16,C(f,128,125,239));
+   label(f,left+16,wy+154,"YOUR SPACE",white,1);
+   label(f,left+16,wy+177,"CREATE SOMETHING GREAT",white,1);
+   /* Quick launch tiles. */
+   label(f,left,wy+(small?238:275),"QUICK ACCESS",ink,1);
+   int tilew=(avail-12)/2;
+   roundrect(f,left,wy+(small?251:292),tilew,small?48:66,12,panel2);
+   roundrect(f,left+tilew+12,wy+(small?251:292),tilew,small?48:66,12,panel2);
+   label(f,left+12,wy+(small?270:317),"MY FILES",ink,1);
+   label(f,left+tilew+24,wy+(small?270:317),"SETTINGS",ink,1);
   }else{
    const char*t=active_app==APP_FILES?"FILES":active_app==APP_PHOTOS?"PHOTOS":active_app==APP_SETTINGS?"SETTINGS":active_app==APP_BROWSER?"BROWSER":"MUSIC";
-   label(f,wx+30,wy+82,t,ink,2);
-   label(f,wx+30,wy+119,"YOUR APP IS READY",C(f,55,125,205),1);
-   rect(f,wx+30,wy+148,ww-60,2,line);
-   if(active_app==APP_FILES){
-    pill(f,wx+30,wy+174,ww-60,54,C(f,224,234,247));label(f,wx+48,wy+194,"DOCUMENTS",ink,1);
-    pill(f,wx+30,wy+240,ww-60,54,C(f,224,234,247));label(f,wx+48,wy+260,"DOWNLOADS",ink,1);
-   }else if(active_app==APP_SETTINGS){
-    pill(f,wx+30,wy+174,ww-60,54,C(f,224,234,247));label(f,wx+48,wy+194,"DISPLAY AND APPEARANCE",ink,1);
-    pill(f,wx+30,wy+240,ww-60,54,C(f,224,234,247));label(f,wx+48,wy+260,"SYSTEM PREFERENCES",ink,1);
+   label(f,left,wy+88,t,ink,2);
+   label(f,left,wy+116,"YOUR WORKSPACE",muted,1);
+   rect(f,left,wy+135,avail,1,border);
+   if(active_app==APP_FILES||active_app==APP_SETTINGS){
+    roundrect(f,left,wy+153,avail,small?54:66,13,panel2);
+    label(f,left+14,wy+177,active_app==APP_FILES?"DOCUMENTS":"DISPLAY AND THEME",ink,1);
+    roundrect(f,left,wy+218,avail,small?54:66,13,panel2);
+    label(f,left+14,wy+242,active_app==APP_FILES?"DOWNLOADS":"SYSTEM PREFERENCES",ink,1);
    }else{
-    roundrect(f,wx+30,wy+174,ww-60,wh-205,14,C(f,224,234,247));
-    label(f,wx+48,wy+198,"COMING SOON",sub,1);
+    roundrect(f,left,wy+153,avail,wh-185,14,panel2);
+    label(f,left+14,wy+180,"COMING SOON",muted,1);
    }
   }
  }
- /* Floating translucent Dock. */
- roundrect(f,dock_x+2,dock_y+5,dock_w,dh,24,C(f,15,30,56));
- roundrect(f,dock_x,dock_y,dock_w,dh,24,C(f,219,231,247));
+
+ /* Centered floating dock with soft shadow and colorful app tiles. */
+ roundrect(f,dock_x+2,dock_y+5,dock_w,dh,25,C(f,143,165,194));
+ roundrect(f,dock_x,dock_y,dock_w,dh,25,C(f,250,252,255));
  int gap=(dock_w-72)/4,ix=dock_x+14;
- app(f,ix,dock_y+8,C(f,52,132,235),"HOME");
- app(f,ix+gap,dock_y+8,C(f,64,174,130),"FILES");
- app(f,ix+gap*2,dock_y+8,C(f,126,106,224),"SETTINGS");
- app(f,ix+gap*3,dock_y+8,C(f,232,119,91),"WEB");
- /* App Library overlay. */
+ app(f,ix,dock_y+8,C(f,67,139,239),"HOME");
+ app(f,ix+gap,dock_y+8,C(f,64,177,145),"FILES");
+ app(f,ix+gap*2,dock_y+8,C(f,133,112,235),"SETTINGS");
+ app(f,ix+gap*3,dock_y+8,C(f,238,133,104),"WEB");
+
+ /* App launcher overlay. */
  if(launchpad){
-  roundrect(f,18,bar+12,w-36,h-bar-dh-42,24,C(f,31,48,78));
-  label(f,42,bar+35,"APP LIBRARY",white,2);
-  label(f,42,bar+65,"YOUR FAVORITE APPS",C(f,190,210,235),1);
-  app(f,42,bar+96,C(f,64,174,130),"FILES");
-  app(f,126,bar+96,C(f,238,151,75),"PHOTOS");
-  app(f,210,bar+96,C(f,126,106,224),"SETTINGS");
-  app(f,294,bar+96,C(f,232,119,91),"BROWSER");
-  app(f,378,bar+96,C(f,65,185,145),"MUSIC");
+  roundrect(f,18,bar+12,w-36,h-bar-dh-42,24,C(f,248,251,255));
+  label(f,42,bar+35,"APP LIBRARY",ink,2);
+  label(f,42,bar+65,"ALL YOUR FAVORITE APPS",muted,1);
+  app(f,42,bar+96,C(f,64,177,145),"FILES");
+  app(f,126,bar+96,C(f,242,165,93),"PHOTOS");
+  app(f,210,bar+96,C(f,133,112,235),"SETTINGS");
+  app(f,294,bar+96,C(f,238,133,104),"BROWSER");
+  if(w>430)app(f,378,bar+96,C(f,65,181,151),"MUSIC");
  }
  if(menu_open){
-  roundrect(f,8,bar+4,170,126,14,C(f,244,248,255));
-  label(f,22,bar+20,"MYOS MENU",ink,1);
-  label(f,22,bar+46,"ABOUT MYOS",ink,1);
-  label(f,22,bar+70,"DESKTOP",ink,1);
-  label(f,22,bar+94,"SETTINGS",ink,1);
+  roundrect(f,12,bar+3,174,132,15,C(f,250,252,255));
+  label(f,26,bar+20,"MYOS MENU",ink,1);
+  label(f,26,bar+48,"ABOUT MYOS",muted,1);
+  label(f,26,bar+75,"DESKTOP",muted,1);
+  label(f,26,bar+102,"SETTINGS",muted,1);
  }
 }
 static void launch(int a){active_app=a;window_open=1;window_minimized=0;launchpad=0;menu_open=0;}
