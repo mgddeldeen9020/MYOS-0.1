@@ -65,7 +65,6 @@ static int launchpad=0,active_app=0,window_open=1,window_minimized=0,window_maxi
 static int dock_y,dock_x,dock_w;
 enum { APP_HOME=0, APP_FILES=1, APP_PHOTOS=2, APP_SETTINGS=3, APP_BROWSER=4, APP_MUSIC=5 };
 static uint32_t C(struct limine_framebuffer*f,int r,int g,int b){return rgb(f,(uint8_t)r,(uint8_t)g,(uint8_t)b);}
-static void pill(struct limine_framebuffer*f,int x,int y,int w,int h,uint32_t c){roundrect(f,x,y,w,h,h/2,c);}
 static void draw_card(struct limine_framebuffer*f,int x,int y,int w,int h,uint32_t fill,uint32_t edge){
  roundrect(f,x+2,y+5,w,h,20,C(f,20,35,58));roundrect(f,x,y,w,h,20,fill);
  rect(f,x+20,y+1,w-40,1,edge);
