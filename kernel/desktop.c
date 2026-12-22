@@ -285,31 +285,67 @@ static void cursor_draw(struct limine_framebuffer*f){
  for(y=15;y<20;y++)if(cursor_pixel(2,y))put(f,cx+2,cy+y,cyan);
  drawn=1;
 }
+static int keyboard_init(void){
+ if(!wait_input())return 0;
+ outb(0x64,0xAE);
+ if(!wait_input())return 0;
+ outb(0x60,0xF4);
+ if(!wait_output())return 0;
+ return inb(0x60)==0xFA;
+}
+static void handle_key(struct limine_framebuffer*f,uint8_t code){
+ if(code&0x80U)return;
+ switch(code){
+  case 0x01: /* Escape closes transient UI, then the active window. */
+   if(launchpad||menu_open){launchpad=0;menu_open=0;}
+   else if(window_open){window_minimized=1;}
+   break;
+  case 0x02: launch(APP_HOME);break;     /* 1 */
+  case 0x03: launch(APP_FILES);break;    /* 2 */
+  case 0x04: launch(APP_SETTINGS);break; /* 3 */
+  case 0x05: launch(APP_BROWSER);break;  /* 4 */
+  case 0x06: launch(APP_PHOTOS);break;   /* 5 */
+  case 0x0F: launch((active_app+1)%6);break; /* Tab */
+  case 0x3B: launch(APP_HOME);break;     /* F1 */
+  case 0x3C: launch(APP_FILES);break;    /* F2 */
+  case 0x3D: launch(APP_SETTINGS);break; /* F3 */
+  case 0x3E: launch(APP_BROWSER);break;  /* F4 */
+  default:return;
+ }
+ draw_desktop(f);
+}
 void desktop_run(struct limine_framebuffer*f){
- uint8_t packet[3]={0,0,0},idx=0,oldbuttons=0;int mouse=mouse_init();
- cx=(int)(f->width/2);cy=(int)(f->height/2);draw_desktop(f);cursor_draw(f);
+ uint8_t packet[3]={0,0,0},idx=0,oldbuttons=0;
+ int mouse=mouse_init(),keyboard=keyboard_init();
+ cx=(int)(f->width/2);cy=(int)(f->height/2);
+ draw_desktop(f);cursor_draw(f);
  for(;;){
-  if(!mouse) {__asm__ volatile("hlt");continue;}
-  if(inb(0x64)&1){
-   uint8_t status=inb(0x64);if(!(status&0x20)){(void)inb(0x60);continue;}
+  uint8_t status=inb(0x64);
+  if(status&1U){
    uint8_t v=inb(0x60);
-   if(idx==0&&!(v&0x08))continue;
-   packet[idx++]=v;
-   if(idx==3){idx=0;int nx=cx+(int8_t)packet[1],ny=cy-(int8_t)packet[2];
-    if(nx<0) nx=0;
-    if(ny<0) ny=0;
-    int max_x=(int)f->width-CUR_SAVE_W;
-    int max_y=(int)f->height-CUR_SAVE_H;
-    if(max_x<0)max_x=0;
-    if(max_y<0)max_y=0;
-    if(nx>max_x)nx=max_x;
-    if(ny>max_y)ny=max_y;
-    cursor_restore(f);cx=nx;cy=ny;
-    if((packet[0]&1)&&!(oldbuttons&1)){
-      handle_click(f,cx,cy);
+   if(status&0x20U){
+    if(!mouse)continue;
+    if(idx==0&&!(v&0x08U))continue;
+    packet[idx++]=v;
+    if(idx==3){
+     int nx,ny,max_x,max_y;
+     idx=0;
+     nx=cx+(int8_t)packet[1];ny=cy-(int8_t)packet[2];
+     if(nx<0)nx=0;if(ny<0)ny=0;
+     max_x=(int)f->width-CUR_SAVE_W;
+     max_y=(int)f->height-CUR_SAVE_H;
+     if(max_x<0)max_x=0;if(max_y<0)max_y=0;
+     if(nx>max_x)nx=max_x;if(ny>max_y)ny=max_y;
+     cursor_restore(f);cx=nx;cy=ny;
+     if((packet[0]&1U)&&!(oldbuttons&1U))handle_click(f,cx,cy);
+     oldbuttons=packet[0]&7U;cursor_draw(f);
     }
-    oldbuttons=packet[0]&7;cursor_draw(f);
+   }else if(keyboard){
+    handle_key(f,v);
+    cursor_restore(f);cursor_draw(f);
    }
-  }else __asm__ volatile("pause");
+  }else{
+   __asm__ volatile("pause");
+  }
  }
 }
