@@ -7,6 +7,7 @@ MyOS is an independent x86_64 operating system for Intel and AMD PCs. The long-t
 - Limine BIOS/UEFI boot and freestanding x86_64 kernel.
 - RGB framebuffer desktop with a macOS-inspired menu bar, floating Dock, app shortcuts, App Library and basic window controls.
 - Polling PS/2 mouse input and software cursor.
+- Polling PS/2 keyboard input with desktop shortcuts (1–5, F1–F4, Tab and Escape); interrupt-driven input and text entry are not implemented yet.
 - COM1 serial diagnostics.
 - Limine physical memory-map validation and usable RAM reporting.
 - A 4 KiB physical page-frame allocator using Limine's HHDM mapping and usable memory regions only.
