@@ -223,7 +223,7 @@ static void handle_click(struct limine_framebuffer*f,int x,int y){
  }
  if(x<100&&y<bar+190){if(y<bar+100)launch(APP_FILES);else launch(APP_PHOTOS);draw_desktop(f);return;}
  if(window_open&&!window_minimized){
-  int ww=window_maximized?w-36:(w<700?w-36:650),wh=window_maximized?h-bar-120:(w<700?300:410);
+  int ww=window_maximized?w-28:(w<700?w-24:720),wh=window_maximized?h-bar-120:(w<700?(h>620?350:290):470);
   int wx=(w-ww)/2,wy=window_maximized?bar+10:(h-wh-(w<700?84:106))/2;
   if(y>=wy&&y<wy+48){
    if(x<wx+34){window_open=0;window_minimized=0;}
