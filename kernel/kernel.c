@@ -102,6 +102,7 @@ void kernel_main(void)
     struct limine_framebuffer *fb;
     struct memory_stats memory;
     struct page_allocator_stats pages;
+    uint64_t i;
 
     serial_init();
     serial_write("MyOS 0.9: Limine handoff reached.\r\n");
@@ -111,8 +112,9 @@ void kernel_main(void)
         halt_forever();
     }
 
-    if (memmap_request.response == 0) {
-        serial_write("MyOS: memory map response is NULL.\r\n");
+    if (memmap_request.response == 0
+        || memmap_request.response->entries == 0) {
+        serial_write("MyOS: memory map response or entries pointer is NULL.\r\n");
         halt_forever();
     }
 
@@ -122,6 +124,24 @@ void kernel_main(void)
     serial_write("\r\nMyOS: memory map entry count = ");
     serial_write_u64(memmap_request.response->entry_count);
     serial_write("\r\n");
+
+    /* Emit the raw Limine map before validation so CI can identify the
+     * exact entry that causes a rejected or malformed memory map.
+     */
+    for (i = 0; i < memmap_request.response->entry_count; ++i) {
+        const struct limine_memmap_entry *entry =
+            memmap_request.response->entries[i];
+
+        serial_write("MyOS: memmap[");
+        serial_write_u64(i);
+        serial_write("] base=");
+        serial_write_u64(entry != 0 ? entry->base : 0);
+        serial_write(" length=");
+        serial_write_u64(entry != 0 ? entry->length : 0);
+        serial_write(" type=");
+        serial_write_u64(entry != 0 ? entry->type : UINT64_MAX);
+        serial_write("\r\n");
+    }
 
     if (!memory_init(memmap_request.response, &memory)) {
         serial_write("MyOS: invalid or unavailable physical memory map.\r\n");
