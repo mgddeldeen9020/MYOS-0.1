@@ -22,6 +22,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang lld nasm make xorriso qemu-system-x86 binutils python3
 
+      - name: Test update manifest generator
+        run: python3 scripts/test-update-manifest.py
+
       - name: Build kernel and ISO
         run: |
           make
