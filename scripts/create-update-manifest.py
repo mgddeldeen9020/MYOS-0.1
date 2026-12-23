@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 def build_manifest(iso_path: Path, tag: str, repository: str) -> dict:
-    if not re.fullmatch(r"v[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?", tag):
+    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?", tag):
         raise ValueError("tag must be a version such as v0.10.0 or v0.10.0-beta.1")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("repository must use owner/name form")
@@ -57,7 +57,7 @@ def main() -> None:
 
     manifest = build_manifest(args.iso, args.tag, args.repository)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"Created {args.output}: {manifest['version']} ({manifest['channel']}), "
           f"{manifest['artifacts'][0]['size']} bytes, SHA-256 "
           f"{manifest['artifacts'][0]['sha256']}")
