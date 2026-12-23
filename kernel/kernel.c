@@ -111,8 +111,19 @@ void kernel_main(void)
         halt_forever();
     }
 
-    if (memmap_request.response == 0
-        || !memory_init(memmap_request.response, &memory)) {
+    if (memmap_request.response == 0) {
+        serial_write("MyOS: memory map response is NULL.\r\n");
+        halt_forever();
+    }
+
+    serial_write("MyOS: memory map response received.\r\n");
+    serial_write("MyOS: memory map entries pointer = ");
+    serial_write_u64((uint64_t)(uintptr_t)memmap_request.response->entries);
+    serial_write("\r\nMyOS: memory map entry count = ");
+    serial_write_u64(memmap_request.response->entry_count);
+    serial_write("\r\n");
+
+    if (!memory_init(memmap_request.response, &memory)) {
         serial_write("MyOS: invalid or unavailable physical memory map.\r\n");
         halt_forever();
     }
