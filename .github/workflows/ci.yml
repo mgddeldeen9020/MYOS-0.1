@@ -1,0 +1,44 @@
+name: MyOS build and QEMU smoke test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-boot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install kernel build and emulator tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld nasm make xorriso qemu-system-x86 binutils git
+
+      - name: Build kernel
+        run: make
+
+      - name: Verify kernel ELF
+        run: make verify
+
+      - name: Build BIOS and UEFI ISO
+        run: make iso
+
+      - name: Boot ISO and check serial diagnostics
+        run: bash scripts/test-qemu.sh
+
+      - name: Upload kernel and ISO
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: myos-build
+          path: |
+            build/kernel.elf
+            build/myos.iso
+          if-no-files-found: warn

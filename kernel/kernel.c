@@ -66,6 +66,18 @@ static void allocator_self_test(void)
     }
     serial_write("MyOS: page allocation self-test passed.\r\n");
 
+    if (page_free((void *)((uintptr_t)page + MYOS_PAGE_SIZE))) {
+        serial_write("MyOS: unowned-page rejection FAILED.\r\n");
+        halt_forever();
+    }
+    page_allocator_get_stats(&after);
+    if (after.allocated_pages != before.allocated_pages + 1U
+        || after.free_pages + 1U != before.free_pages) {
+        serial_write("MyOS: unowned-page accounting FAILED.\r\n");
+        halt_forever();
+    }
+    serial_write("MyOS: unowned-page rejection passed.\r\n");
+
     if (!page_free(page)) {
         serial_write("MyOS: page release self-test FAILED.\r\n");
         halt_forever();
@@ -99,8 +111,19 @@ void kernel_main(void)
         halt_forever();
     }
 
-    if (memmap_request.response == 0
-        || !memory_init(memmap_request.response, &memory)) {
+    if (memmap_request.response == 0) {
+        serial_write("MyOS: memory map response is NULL.\r\n");
+        halt_forever();
+    }
+
+    serial_write("MyOS: memory map response received.\r\n");
+    serial_write("MyOS: memory map entries pointer = ");
+    serial_write_u64((uint64_t)(uintptr_t)memmap_request.response->entries);
+    serial_write("\r\nMyOS: memory map entry count = ");
+    serial_write_u64(memmap_request.response->entry_count);
+    serial_write("\r\n");
+
+    if (!memory_init(memmap_request.response, &memory)) {
         serial_write("MyOS: invalid or unavailable physical memory map.\r\n");
         halt_forever();
     }
