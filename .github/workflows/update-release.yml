@@ -1,0 +1,74 @@
+name: MyOS release and update feed
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-verify-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install build and emulator dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld nasm make xorriso qemu-system-x86 binutils python3
+
+      - name: Build kernel and ISO
+        run: |
+          make
+          make verify
+          make iso
+
+      - name: Boot-test the ISO
+        run: bash scripts/test-qemu.sh
+
+      - name: Generate update manifest
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 scripts/create-update-manifest.py \
+            --iso build/myos.iso \
+            --tag "$RELEASE_TAG" \
+            --repository "$REPOSITORY" \
+            --output build/myos-update.json
+          python3 -m json.tool build/myos-update.json
+
+      - name: Publish immutable versioned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if [[ "$RELEASE_TAG" == *-* || "$RELEASE_TAG" == *+* ]]; then
+            gh release create "$RELEASE_TAG" \
+              build/myos.iso build/myos-update.json \
+              --title "MyOS $RELEASE_TAG" \
+              --generate-notes \
+              --prerelease
+          else
+            gh release create "$RELEASE_TAG" \
+              build/myos.iso build/myos-update.json \
+              --title "MyOS $RELEASE_TAG" \
+              --generate-notes
+          fi
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: myos-release-diagnostics
+          path: |
+            build/qemu-serial.log
+            build/kernel.elf
+            build/myos.iso
+            build/myos-update.json
+          if-no-files-found: ignore
