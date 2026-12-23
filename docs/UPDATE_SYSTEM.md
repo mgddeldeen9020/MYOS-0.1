@@ -1,6 +1,6 @@
 # MyOS Update System — Foundation Plan
 
-Status: design foundation only. This document does not claim that an updater is implemented.
+Status: release-feed foundation implemented on a feature branch. The feed publishes build metadata and checksums only; no client updater or safe installation path exists yet.
 
 ## Goals
 
@@ -64,7 +64,17 @@ The example digest and size are placeholders. A release pipeline must generate r
 ## Rollout plan
 
 ### U0 — Release pipeline
-Build reproducible kernel and ISO artifacts in CI, run QEMU smoke tests, calculate SHA-256 and size, and attach a manifest to each tagged release.
+Implemented as a tagged GitHub Actions workflow on the feature branch. A `v*` tag builds and verifies the kernel, creates the BIOS/UEFI ISO, boots it in QEMU, generates a JSON manifest with the real ISO size and SHA-256, and publishes the ISO plus manifest as a versioned GitHub Release. Manifest generator tests cover stable/beta channel selection, digest/size calculation, and invalid inputs.
+
+Stable discovery endpoint after the first successful stable release:
+
+`https://github.com/mgddeldeen9020/MYOS-0.1/releases/latest/download/myos-update.json`
+
+A beta manifest is available from its exact prerelease tag:
+
+`https://github.com/mgddeldeen9020/MYOS-0.1/releases/download/<tag>/myos-update.json`
+
+The manifest deliberately sets `security.signed` and `security.installation_allowed` to `false`. This is a discovery/preview feed only. It must not be used to install or update a machine until a signing key, signature verification, and trusted client implementation are in place.
 
 ### U1 — Offline verified updater
 From a recovery environment, install a locally supplied release image only after signature and digest verification. Preserve the current bootable slot.
@@ -80,4 +90,4 @@ Add Settings → System → Updates, check-now action, release notes, download/i
 
 ## Current limitations
 
-The current repository roadmap still lists persistent storage, filesystem support, networking, recovery, and security as unfinished. Therefore a safe in-place online updater cannot be truthfully advertised as working yet. The first deliverable should be a CI-generated, checksummed release artifact; actual installation must wait for storage, signature verification, and rollback support.
+The current repository roadmap still lists persistent storage, filesystem support, networking, recovery, and security as unfinished. The tagged release pipeline can publish a checksummed ISO and update manifest, but that is not an update server capable of installing updates. The manifest is unsigned and explicitly disables installation. A safe online updater still requires signing-key management, signature verification in the trusted client, networking, storage, A/B slots, and rollback support.
