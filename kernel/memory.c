@@ -18,7 +18,6 @@ static int allocator_ready;
 static uint8_t *page_states;
 static uint64_t page_state_bytes;
 static uint64_t page_state_physical;
-static uint64_t page_state_pages;
 
 static int add_overflow_u64(uint64_t a, uint64_t b)
 {
@@ -111,7 +110,6 @@ int page_allocator_init(const struct limine_memmap_response *map,
     page_states = 0;
     page_state_bytes = 0;
     page_state_physical = 0;
-    page_state_pages = 0;
 
     if (map == 0 || map->entries == 0 || map->entry_count == 0
         || map->entry_count > MYOS_MAX_MEMMAP_ENTRIES
@@ -176,7 +174,6 @@ int page_allocator_init(const struct limine_memmap_response *map,
 
         if (end >= start && end - start >= metadata_size) {
             page_state_physical = start;
-            page_state_pages = metadata_pages;
             metadata_found = 1;
             break;
         }
