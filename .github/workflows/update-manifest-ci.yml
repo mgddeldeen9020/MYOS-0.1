@@ -1,0 +1,26 @@
+name: MyOS update manifest tests
+
+on:
+  pull_request:
+    paths:
+      - "scripts/create-update-manifest.py"
+      - "scripts/test-update-manifest.py"
+      - ".github/workflows/update-manifest-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/create-update-manifest.py"
+      - "scripts/test-update-manifest.py"
+      - ".github/workflows/update-manifest-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  manifest-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run manifest unit tests
+        run: python3 scripts/test-update-manifest.py
