@@ -130,10 +130,13 @@ int page_allocator_init(const struct limine_memmap_response *map,
         }
 
         end = entry->base + entry->length;
-        if (end > max_pfn * MYOS_PAGE_SIZE) {
-            max_pfn = end / MYOS_PAGE_SIZE;
+        {
+            uint64_t candidate = end / MYOS_PAGE_SIZE;
             if ((end & (MYOS_PAGE_SIZE - 1U)) != 0U) {
-                ++max_pfn;
+                ++candidate;
+            }
+            if (candidate > max_pfn) {
+                max_pfn = candidate;
             }
         }
     }
