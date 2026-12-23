@@ -24,6 +24,7 @@ for marker in \
   "MyOS: usable memory bytes = " \
   "MyOS: page allocator initialized. Free pages = " \
   "MyOS: page allocation self-test passed." \
+  "MyOS: unowned-page rejection passed." \
   "MyOS: page release self-test passed." \
   "MyOS: double-free protection passed." \
   "MyOS: framebuffer initialized." \
