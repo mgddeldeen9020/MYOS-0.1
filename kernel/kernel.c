@@ -66,6 +66,18 @@ static void allocator_self_test(void)
     }
     serial_write("MyOS: page allocation self-test passed.\r\n");
 
+    if (page_free((void *)((uintptr_t)page + MYOS_PAGE_SIZE))) {
+        serial_write("MyOS: unowned-page rejection FAILED.\\r\\n");
+        halt_forever();
+    }
+    page_allocator_get_stats(&after);
+    if (after.allocated_pages != before.allocated_pages + 1U
+        || after.free_pages + 1U != before.free_pages) {
+        serial_write("MyOS: unowned-page accounting FAILED.\\r\\n");
+        halt_forever();
+    }
+    serial_write("MyOS: unowned-page rejection passed.\\r\\n");
+
     if (!page_free(page)) {
         serial_write("MyOS: page release self-test FAILED.\r\n");
         halt_forever();
