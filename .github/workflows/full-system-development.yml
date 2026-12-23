@@ -1,0 +1,108 @@
+name: MYOS Full System Development
+
+on:
+  push:
+    branches:
+      - main
+      - ci/full-system-development-workflow
+      - feature/page-allocator-ownership
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: myos-full-system-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  full-system-pipeline:
+    name: Build, boot and audit all subsystems
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install toolchain and QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld nasm make binutils file git xorriso qemu-system-x86 python3
+
+      - name: Build kernel
+        run: |
+          set -o pipefail
+          make 2>&1 | tee build.log
+
+      - name: Verify kernel ELF
+        run: |
+          set -o pipefail
+          make verify 2>&1 | tee -a build.log
+
+      - name: Package BIOS and UEFI ISO
+        run: |
+          set -o pipefail
+          make iso 2>&1 | tee -a build.log
+          test -s build/myos.iso
+
+      - name: Boot in QEMU and run serial smoke tests
+        run: |
+          set -o pipefail
+          bash scripts/test-qemu.sh 2>&1 | tee -a build.log
+
+      - name: Audit requested subsystem implementation status
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          checks = {
+              "Physical Page Allocator": ["kernel/memory.c", "kernel/memory.h"],
+              "Virtual Memory Manager": ["kernel/vmm.c", "kernel/vmm.h"],
+              "Kernel Heap": ["kernel/heap.c", "kernel/heap.h"],
+              "GDT": ["kernel/arch/x86_64/gdt.c", "kernel/arch/x86_64/gdt.h"],
+              "IDT": ["kernel/arch/x86_64/idt.c", "kernel/arch/x86_64/idt.h"],
+              "Interrupt Handling": ["kernel/interrupts.c", "kernel/interrupts.h"],
+              "CPU Scheduler": ["kernel/scheduler.c", "kernel/scheduler.h"],
+              "Multitasking": ["kernel/task.c", "kernel/task.h"],
+              "USB Drivers (xHCI)": ["kernel/drivers/usb/xhci.c", "kernel/drivers/usb/xhci.h"],
+              "NVMe Drivers": ["kernel/drivers/storage/nvme.c", "kernel/drivers/storage/nvme.h"],
+              "Audio Drivers": ["kernel/drivers/audio/audio.c", "kernel/drivers/audio/audio.h"],
+              "Network Drivers": ["kernel/drivers/network/network.c", "kernel/drivers/network/network.h"],
+              "Filesystem / VFS": ["kernel/fs/vfs.c", "kernel/fs/vfs.h"],
+          }
+
+          rows = []
+          for name, paths in checks.items():
+              present = [p for p in paths if Path(p).is_file()]
+              if len(present) == len(paths):
+                  status = "SOURCE_PRESENT_REQUIRES_RUNTIME_TESTS"
+              elif present:
+                  status = "PARTIAL_SOURCE"
+              else:
+                  status = "NOT_IMPLEMENTED"
+              rows.append({"subsystem": name, "status": status, "files_found": present, "expected_files": paths})
+
+          Path("subsystem-status.json").write_text(json.dumps(rows, indent=2) + "\n")
+          print("| Subsystem | Source audit |")
+          print("|---|---|")
+          for row in rows:
+              print(f"| {row['subsystem']} | {row['status']} |")
+          print("\nThis is a source-presence audit, not proof of a working driver or subsystem.")
+          PY
+
+      - name: Upload build, ISO and subsystem report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: myos-full-system-ci-${{ github.run_number }}
+          path: |
+            build/kernel.elf
+            build/myos.iso
+            build/qemu-serial.log
+            build.log
+            subsystem-status.json
+          if-no-files-found: warn
+          retention-days: 14
